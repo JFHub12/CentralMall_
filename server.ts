@@ -2250,6 +2250,119 @@ Respond ONLY with a JSON object in this format:
     }
   });
 
+  // Google Maps Platform Config (reads environment key securely from server runtime)
+  app.get('/api/maps/config', (_req, res) => {
+    const apiKey = (
+      process.env.VITE_GOOGLE_MAPS_API_KEY ||
+      process.env.GOOGLE_MAPS_API_KEY ||
+      ''
+    ).trim();
+    return res.json({
+      success: true,
+      configured: apiKey.length > 0,
+      apiKey,
+    });
+  });
+
+  // Server-side Routes API v2 proxy (avoids browser CORS traps if direct REST call is needed)
+  app.post('/api/maps/compute-routes', async (req, res) => {
+    const apiKey = (
+      process.env.VITE_GOOGLE_MAPS_API_KEY ||
+      process.env.GOOGLE_MAPS_API_KEY ||
+      ''
+    ).trim();
+
+    if (!apiKey) {
+      return res.status(503).json({
+        success: false,
+        error: 'Google Maps API key is not configured on the server.',
+      });
+    }
+
+    try {
+      const {
+        origin,
+        destination,
+        travelMode = 'DRIVE',
+        computeAlternativeRoutes = true,
+      } = req.body || {};
+
+      if (!origin || !destination) {
+        return res.status(400).json({
+          success: false,
+          error: 'Origin and destination are required.',
+        });
+      }
+
+      const modeMap: Record<string, string> = {
+        DRIVING: 'DRIVE',
+        DRIVE: 'DRIVE',
+        WALKING: 'WALK',
+        WALK: 'WALK',
+        TWO_WHEELER: 'TWO_WHEELER',
+        TRANSIT: 'TRANSIT',
+        BICYCLING: 'BICYCLE',
+        BICYCLE: 'BICYCLE',
+      };
+      const restTravelMode = modeMap[String(travelMode).toUpperCase()] || 'DRIVE';
+
+      const formatWaypoint = (pt: any) => {
+        if (typeof pt === 'string') return { address: pt };
+        if (pt && typeof pt.lat === 'number' && typeof pt.lng === 'number') {
+          return { location: { latLng: { latitude: pt.lat, longitude: pt.lng } } };
+        }
+        return { address: String(pt) };
+      };
+
+      const bodyPayload: Record<string, any> = {
+        origin: formatWaypoint(origin),
+        destination: formatWaypoint(destination),
+        travelMode: restTravelMode,
+        computeAlternativeRoutes: Boolean(computeAlternativeRoutes),
+        languageCode: 'en',
+        units: 'METRIC',
+      };
+
+      if (restTravelMode === 'DRIVE' || restTravelMode === 'TWO_WHEELER') {
+        bodyPayload.routingPreference = 'TRAFFIC_AWARE';
+      }
+
+      const routesRes = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Goog-Api-Key': apiKey,
+          'X-Goog-FieldMask':
+            'routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline,routes.description,routes.routeLabels,routes.legs.distanceMeters,routes.legs.duration,routes.legs.steps.distanceMeters,routes.legs.steps.staticDuration,routes.legs.steps.navigationInstruction,routes.legs.steps.startLocation,routes.legs.steps.endLocation',
+        },
+        body: JSON.stringify(bodyPayload),
+      });
+
+      const data = await routesRes.json();
+      if (routesRes.status === 429 || data?.error?.status === 'RESOURCE_EXHAUSTED') {
+        return res.status(429).json({
+          success: false,
+          error: data?.error || { status: 'RESOURCE_EXHAUSTED', message: 'Quota exceeded' },
+        });
+      }
+
+      if (!routesRes.ok) {
+        return res.status(routesRes.status).json({
+          success: false,
+          error: data?.error?.message || 'Routes API error',
+          details: data?.error,
+        });
+      }
+
+      return res.json({ success: true, routes: data.routes || [] });
+    } catch (err: any) {
+      return res.status(500).json({
+        success: false,
+        error: err?.message || 'Failed to compute routes',
+      });
+    }
+  });
+
   // --- VITE MIDDLEWARE OR STATIC FILES ---
   const isProduction = process.env.NODE_ENV === 'production';
   if (!isProduction) {

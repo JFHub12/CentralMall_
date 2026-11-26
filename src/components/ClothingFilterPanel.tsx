@@ -1,5 +1,6 @@
 import React from 'react';
 import { Check, RotateCcw, X } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 
 export type ClothingSize = 'S' | 'M' | 'L' | 'XL' | 'XXL';
 export type ClothingColorKey = 'black' | 'slate' | 'navy' | 'white' | 'beige' | 'olive';
@@ -46,20 +47,26 @@ export const ClothingFilterPanel: React.FC<ClothingFilterPanelProps> = ({
   isMobileDrawer = false,
   onCloseMobileDrawer,
 }) => {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const hasActiveFilters = selectedSizes.length > 0 || selectedColor !== null;
 
   return (
     <div
-      className={`bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm ${className}`}
+      className={`p-5 rounded-2xl border shadow-sm transition-colors ${
+        isDark ? 'bg-slate-900/95 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
+      } ${className}`}
     >
       {/* Top Header matching reference image: FILTERS */}
-      <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+      <div className={`flex items-center justify-between pb-3 border-b ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
         <div className="flex items-center gap-2">
-          <h2 className="text-base font-black tracking-wider text-slate-900 dark:text-white uppercase font-sans">
+          <h2 className={`text-base font-black tracking-wider uppercase font-sans ${isDark ? 'text-white' : 'text-slate-900'}`}>
             FILTERS
           </h2>
           {hasActiveFilters && (
-            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-100 dark:bg-red-950/60 text-[#CE1126] dark:text-red-400">
+            <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+              isDark ? 'bg-red-950/60 text-red-400' : 'bg-red-100 text-[#CE1126]'
+            }`}>
               {selectedSizes.length + (selectedColor ? 1 : 0)} active
             </span>
           )}

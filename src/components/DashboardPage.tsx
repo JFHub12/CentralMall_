@@ -4,10 +4,11 @@ import {
   ShoppingBag, Navigation, Stethoscope, LogOut, Sparkles, MapPin, 
   ChevronRight, User as UserIcon, Search, Tag, X, ArrowUpRight, FileText, 
   Download, CloudSun, DollarSign, Thermometer, Camera, Edit3, CheckCircle2, Globe, PlusCircle,
-  Smartphone, Shield, Trash2, Bot, Wand2
+  Smartphone, Shield, Trash2, Wand2
 } from 'lucide-react';
 import { User, Building, Product, detectGenderFromName } from '../types';
 import { CampusUpdatesCard } from './CampusUpdatesCard';
+import { ShopView } from './ShopView';
 import { useTheme, ThemeToggle } from '../context/ThemeContext';
 import { ActionTooltip } from './ActionTooltip';
 
@@ -240,6 +241,23 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </ActionTooltip>
           )}
 
+          {/* Campus GPS & Directions Header Quick Action */}
+          <ActionTooltip label="Campus GPS & Directions">
+            <button
+              onClick={() => onSelectOption('gps')}
+              id="dashboard-header-gps-btn"
+              aria-label="Campus GPS & Directions"
+              className={`relative w-10 h-10 lg:w-11 lg:h-11 min-w-[40px] min-h-[40px] lg:min-w-[44px] lg:min-h-[44px] rounded-full flex items-center justify-center shadow-sm transition-all cursor-pointer border hover:scale-105 active:scale-95 shrink-0 ${
+                isDark
+                  ? 'bg-[#002147] hover:bg-[#ff073a] text-blue-300 hover:text-white border-blue-400/50 hover:border-[#ff073a] shadow-[0_0_15px_rgba(0,33,71,0.45)]'
+                  : 'bg-blue-50 hover:bg-[#CE1126] text-[#002147] hover:text-white border-blue-200 hover:border-[#CE1126]'
+              }`}
+            >
+              <Navigation className="w-5 h-5" />
+              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-white dark:border-slate-900 animate-pulse" />
+            </button>
+          </ActionTooltip>
+
           {/* PWA App Download Button (Pure Icon Symbol + Tooltip) */}
           <ActionTooltip label="Install Central Mall PWA App">
             <button
@@ -263,12 +281,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             <ThemeToggle className="w-10 h-10 lg:w-11 lg:h-11 min-w-[40px] min-h-[40px] lg:min-w-[44px] lg:min-h-[44px] flex items-center justify-center p-0 shrink-0" />
           </ActionTooltip>
 
-          {/* AI Assistant Quick Button (Pure Icon Symbol + Tooltip) */}
-          <ActionTooltip label="Campus AI Assistant">
+          {/* CentralAI Workspace Quick Button (Launches Full CentralAI Workspace Interface) */}
+          <ActionTooltip label="CentralAI Workspace • Chat, Research & Image Gen">
             <button
               onClick={onOpenAIChat}
               id="open-ai-chat-header"
-              aria-label="Open Campus AI Assistant"
+              aria-label="Open CentralAI Workspace"
               className="relative w-10 h-10 lg:w-11 lg:h-11 min-w-[40px] min-h-[40px] lg:min-w-[44px] lg:min-h-[44px] rounded-full flex items-center justify-center bg-[#CE1126] hover:bg-[#A00D1D] text-white shadow-md shadow-red-500/20 transition-all cursor-pointer hover:scale-105 active:scale-95 shrink-0"
             >
               <Sparkles className="w-5 h-5 text-amber-200" />
@@ -465,175 +483,120 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </AnimatePresence>
         </div>
 
-        {/* 3 Main Choice Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-          {/* OPTION 1: SHOP */}
+        {/* Expanded Marketplace & Sell Section */}
+        <div className="w-full max-w-7xl mx-auto space-y-8">
+          {/* Expanded Marketplace & Sell Overview Banner */}
           <motion.div
-            whileHover={{ y: -6, scale: 1.02 }}
+            whileHover={{ y: -3 }}
             transition={{ type: 'spring', stiffness: 300 }}
-            onClick={() => onSelectOption('shop')}
+            onClick={() => {
+              const marketEl = document.getElementById('live-dashboard-market');
+              if (marketEl) {
+                marketEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              } else {
+                onSelectOption('shop');
+              }
+            }}
             id="dashboard-card-shop"
-            className={`rounded-3xl p-6 md:p-8 backdrop-blur-xl shadow-xl transition-all cursor-pointer flex flex-col justify-between overflow-hidden text-left border group ${
-              isDark
-                ? 'neon-cu-card border-slate-800'
-                : 'bg-white border-red-200/80 shadow-red-100/50 hover:shadow-2xl hover:border-[#CE1126]'
-            }`}
-          >
-            <div>
-              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-5 transition-colors duration-300 ${
-                isDark
-                  ? 'bg-[#ff073a]/20 border border-[#ff073a]/50 text-[#ff073a] group-hover:bg-[#ff073a] group-hover:text-white shadow-[0_0_15px_rgba(255,7,58,0.35)]'
-                  : 'bg-red-50 border border-red-200 text-[#CE1126] group-hover:bg-[#CE1126] group-hover:text-white shadow-sm'
-              }`}>
-                <ShoppingBag className="w-7 h-7" />
-              </div>
-              <div className={`flex items-center gap-1.5 text-xs font-bold mb-1 ${isDark ? 'text-[#ff073a]' : 'text-[#CE1126]'}`}>
-                <span>Central Marketplace</span>
-                <Sparkles className="w-3 h-3 text-[#D4AF37]" />
-              </div>
-              <h3 className={`text-xl font-black mb-2 transition-colors ${
-                isDark ? 'text-white group-hover:text-[#ff073a]' : 'text-slate-900 group-hover:text-[#CE1126]'
-              }`}>
-                Marketplace & Sell
-              </h3>
-              <p className={`text-xs font-medium leading-relaxed mb-4 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                {user.role === 'merchant'
-                  ? 'List textbooks, laptops, apparel, and food with photos. Open to verified merchants with instant MoMo and WhatsApp chat.'
-                  : 'Browse textbooks, laptops, apparel, and food with instant MoMo and WhatsApp chat. Buying mode for students and visitors.'}
-              </p>
-
-              {/* Direct Sell Item CTA - Only for Merchants */}
-              {user.role === 'merchant' && (
-                <div className="flex items-center gap-2 mb-4">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onSelectOption('shop', '', true);
-                    }}
-                    className="btn-neon-crimson px-3.5 py-1.5 text-white text-[11px] font-extrabold rounded-full flex items-center gap-1 cursor-pointer transition-all hover:scale-105 active:scale-95"
-                  >
-                    <PlusCircle className="w-3 h-3" />
-                    <span>+ Sell an Item Now</span>
-                  </button>
-                  <span className={`text-[10px] font-bold ${isDark ? 'text-gray-400' : 'text-slate-500'}`}>Verified merchant listing</span>
-                </div>
-              )}
-            </div>
-
-            <div className={`flex items-center justify-between pt-4 border-t ${isDark ? 'border-gray-800/80' : 'border-slate-100'}`}>
-              <span className={`text-xs font-extrabold transition-colors ${
-                isDark ? 'text-slate-300 group-hover:text-[#ff073a]' : 'text-slate-700 group-hover:text-[#CE1126]'
-              }`}>
-                Explore Marketplace & Buy
-              </span>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
-                isDark ? 'bg-gray-800 text-slate-300 group-hover:bg-[#ff073a] group-hover:text-white' : 'bg-slate-100 text-slate-700 group-hover:bg-[#CE1126] group-hover:text-white'
-              }`}>
-                <ChevronRight className="w-4 h-4" />
-              </div>
-            </div>
-          </motion.div>
-
-          {/* OPTION 2: GPS MAP */}
-          <motion.div
-            whileHover={{ y: -6, scale: 1.02 }}
-            transition={{ type: 'spring', stiffness: 300 }}
-            onClick={() => onSelectOption('gps')}
-            id="dashboard-card-gps"
-            className={`rounded-3xl p-6 md:p-8 backdrop-blur-xl shadow-xl transition-all cursor-pointer flex flex-col justify-between overflow-hidden text-left border group ${
-              isDark
-                ? 'neon-cu-card border-slate-800'
-                : 'bg-white border-red-200/80 shadow-red-100/50 hover:shadow-2xl hover:border-[#CE1126]'
-            }`}
-          >
-            <div>
-              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-5 transition-colors duration-300 ${
-                isDark
-                  ? 'bg-[#002147] border border-blue-400/50 text-blue-300 group-hover:bg-[#ff073a] group-hover:text-white shadow-[0_0_15px_rgba(0,33,71,0.5)]'
-                  : 'bg-blue-50 border border-blue-200 text-[#002147] group-hover:bg-[#CE1126] group-hover:text-white shadow-sm'
-              }`}>
-                <Navigation className="w-7 h-7" />
-              </div>
-              <div className="flex items-center gap-1.5 text-xs font-bold text-rose-500 mb-1">
-                <span>Campus Road GPS</span>
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-              </div>
-              <h3 className={`text-xl font-black mb-2 transition-colors ${
-                isDark ? 'text-white group-hover:text-[#ff073a]' : 'text-slate-900 group-hover:text-[#CE1126]'
-              }`}>
-                Campus GPS & Directions
-              </h3>
-              <p className={`text-xs font-medium leading-relaxed mb-6 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                Step-by-step road navigation with clear lanes, turn-by-turn guidance, and live vehicle tracking across Central University Miotso.
-              </p>
-            </div>
-
-            <div className={`flex items-center justify-between pt-4 border-t ${isDark ? 'border-gray-800/80' : 'border-slate-100'}`}>
-              <span className={`text-xs font-extrabold transition-colors ${
-                isDark ? 'text-slate-300 group-hover:text-[#ff073a]' : 'text-slate-700 group-hover:text-[#CE1126]'
-              }`}>
-                Get Campus Directions
-              </span>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
-                isDark ? 'bg-gray-800 text-slate-300 group-hover:bg-[#ff073a] group-hover:text-white' : 'bg-slate-100 text-slate-700 group-hover:bg-[#CE1126] group-hover:text-white'
-              }`}>
-                <ChevronRight className="w-4 h-4" />
-              </div>
-            </div>
-          </motion.div>
-
-          {/* OPTION 3: CENTRAL AI */}
-          <motion.div
-            whileHover={{ y: -6, scale: 1.02 }}
-            transition={{ type: 'spring', stiffness: 300 }}
-            onClick={() => onSelectOption('ai')}
-            id="dashboard-card-central-ai"
-            className={`rounded-3xl p-6 md:p-8 backdrop-blur-xl shadow-xl transition-all cursor-pointer flex flex-col justify-between overflow-hidden text-left border group ${
+            className={`w-full rounded-3xl p-6 md:p-8 backdrop-blur-xl shadow-xl transition-all cursor-pointer flex flex-col lg:flex-row lg:items-center justify-between gap-6 overflow-hidden text-left border group ${
               isDark
                 ? 'neon-cu-card border-slate-800 hover:border-[#ff073a]'
                 : 'bg-white border-red-200/80 shadow-red-100/50 hover:shadow-2xl hover:border-[#CE1126]'
             }`}
           >
-            <div>
-              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-5 transition-all duration-300 ${
+            <div className="flex flex-col sm:flex-row items-start gap-5 flex-1">
+              <div className={`w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 transition-colors duration-300 ${
                 isDark
-                  ? 'bg-slate-800/80 border border-slate-700 text-slate-300 group-hover:bg-[#ff073a] group-hover:text-white group-hover:border-[#ff073a] group-hover:shadow-[0_0_20px_rgba(255,7,58,0.4)]'
-                  : 'bg-slate-50 border border-slate-200 text-slate-700 group-hover:bg-[#CE1126] group-hover:text-white group-hover:border-[#CE1126] shadow-sm group-hover:shadow-md group-hover:shadow-red-200'
+                  ? 'bg-[#ff073a]/20 border border-[#ff073a]/50 text-[#ff073a] group-hover:bg-[#ff073a] group-hover:text-white shadow-[0_0_20px_rgba(255,7,58,0.35)]'
+                  : 'bg-red-50 border border-red-200 text-[#CE1126] group-hover:bg-[#CE1126] group-hover:text-white shadow-sm'
               }`}>
-                <Bot className="w-7 h-7 transition-transform duration-300 group-hover:scale-110" />
+                <ShoppingBag className="w-8 h-8" />
               </div>
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#ff073a] mb-1">
-                <span>CentralAI 2.0</span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded font-bold ${
-                  isDark ? 'bg-red-950 text-rose-300 border border-red-800' : 'bg-red-50 text-[#CE1126] border border-red-200'
+
+              <div className="space-y-2 flex-1">
+                <div className={`flex flex-wrap items-center gap-2 text-xs font-bold ${isDark ? 'text-[#ff073a]' : 'text-[#CE1126]'}`}>
+                  <span>Central Marketplace & Live Storefront</span>
+                  <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold border ${
+                    isDark ? 'bg-red-950/60 text-rose-300 border-red-800/80' : 'bg-red-50 text-[#CE1126] border-red-200'
+                  }`}>
+                    Instant MoMo & WhatsApp
+                  </span>
+                </div>
+
+                <h3 className={`text-2xl md:text-3xl font-black transition-colors ${
+                  isDark ? 'text-white group-hover:text-[#ff073a]' : 'text-slate-900 group-hover:text-[#CE1126]'
                 }`}>
-                  Research & Image Gen
-                </span>
+                  Marketplace & Sell
+                </h3>
+
+                <p className={`text-xs md:text-sm font-medium leading-relaxed max-w-3xl ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                  {user.role === 'merchant'
+                    ? 'Sell textbooks, laptops, fashion, snacks, and hostel essentials directly to Central University students. Publish live with local or URL photos, manage inventory, and receive instant MTN/Telecel MoMo or WhatsApp orders.'
+                    : 'Shop verified student & campus merchant listings right from your dashboard—browse textbooks, electronics, fashion, food, and dorm essentials with instant MoMo checkout and direct WhatsApp seller chat.'}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  {['Textbooks & Books', 'Electronics & Laptops', 'Clothing & Apparel', 'Food & Snacks', 'Hostel Essentials'].map((tag) => (
+                    <span
+                      key={tag}
+                      className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${
+                        isDark
+                          ? 'bg-slate-900/80 border-slate-700 text-slate-300'
+                          : 'bg-slate-50 border-slate-200 text-slate-700'
+                      }`}
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <h3 className={`text-xl font-black mb-2 transition-colors ${
-                isDark ? 'text-white group-hover:text-[#ff073a]' : 'text-slate-900 group-hover:text-[#CE1126]'
-              }`}>
-                CentralAI Workspace
-              </h3>
-              <p className={`text-xs font-medium leading-relaxed mb-6 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                Ask any question, conduct deep academic research, generate high-definition AI images, write code, and chat freely with your university AI assistant.
-              </p>
             </div>
 
-            <div className={`flex items-center justify-between pt-4 border-t ${isDark ? 'border-gray-800/80' : 'border-slate-100'}`}>
-              <span className={`text-xs font-extrabold transition-colors ${
-                isDark ? 'text-slate-300 group-hover:text-[#ff073a]' : 'text-slate-700 group-hover:text-[#CE1126]'
-              }`}>
-                Launch CentralAI
-              </span>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
-                isDark ? 'bg-gray-800 text-slate-300 group-hover:bg-[#ff073a] group-hover:text-white' : 'bg-slate-100 text-slate-700 group-hover:bg-[#CE1126] group-hover:text-white'
-              }`}>
+            <div className={`flex flex-wrap sm:flex-nowrap lg:flex-col items-stretch sm:items-center lg:items-end justify-between gap-3 shrink-0 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l lg:pl-6 ${
+              isDark ? 'border-slate-800/60' : 'border-red-100'
+            }`}>
+              {user.role === 'merchant' && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectOption('shop', '', true);
+                  }}
+                  className="btn-neon-crimson px-5 py-2.5 text-white text-xs font-extrabold rounded-full flex items-center justify-center gap-1.5 cursor-pointer transition-all hover:scale-105 active:scale-95 shadow-lg"
+                >
+                  <PlusCircle className="w-4 h-4" />
+                  <span>+ Sell an Item Now</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectOption('shop');
+                }}
+                className={`px-5 py-2.5 rounded-full text-xs font-extrabold flex items-center justify-center gap-2 border transition-all cursor-pointer ${
+                  isDark
+                    ? 'bg-slate-800 hover:bg-[#ff073a] border-slate-700 hover:border-[#ff073a] text-slate-200 hover:text-white'
+                    : 'bg-slate-100 hover:bg-[#CE1126] border-slate-200 hover:border-[#CE1126] text-slate-800 hover:text-white'
+                }`}
+              >
+                <span>Open Full Market View</span>
                 <ChevronRight className="w-4 h-4" />
-              </div>
+              </button>
             </div>
           </motion.div>
+
+          {/* Live Central Market Directly on the Logged-in Page */}
+          <div id="live-dashboard-market">
+            <ShopView
+              key={`embedded-shop-${refreshTrigger ?? 0}`}
+              user={user}
+              onBackToDashboard={() => {}}
+              embedded={true}
+            />
+          </div>
         </div>
 
         {/* Official Campus Updates & Notices from central.edu.gh - Shown ONLY to Students */}

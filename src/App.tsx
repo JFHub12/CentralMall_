@@ -8,7 +8,6 @@ import { DashboardPage } from './components/DashboardPage';
 import { ShopView } from './components/ShopView';
 import { GPSView } from './components/GPSView';
 import { CentralAIView } from './components/CentralAIView';
-import { AIChatBotModal } from './components/AIChatBotModal';
 import { AdminConsoleModal } from './components/AdminConsoleModal';
 import { PWAInstallModal } from './components/PWAInstallModal';
 import { User } from './types';
@@ -36,9 +35,6 @@ function AppContent() {
   const [activeSearchQuery, setActiveSearchQuery] = useState('');
   const [openSellDirectly, setOpenSellDirectly] = useState(false);
 
-  // Global AI Chat Assistant Modal
-  const [isAIChatOpen, setIsAIChatOpen] = useState(false);
-
   // Admin Console State (Hidden until Shift + A is pressed)
   const [isAdminUnlocked, setIsAdminUnlocked] = useState<boolean>(() => {
     try {
@@ -57,6 +53,9 @@ function AppContent() {
   // Key refresh trigger for child views after admin modifications
   const [refreshKey, setRefreshKey] = useState<number>(0);
 
+  // Google Maps Platform demo-key quota exceeded state
+  const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState<boolean>(false);
+
   // Capture PWA beforeinstallprompt & custom open events
   React.useEffect(() => {
     const handleBeforeInstallPrompt = (e: any) => {
@@ -66,17 +65,20 @@ function AppContent() {
     const handleOpenPwaModal = () => setIsPwaModalOpen(true);
     const handleContentUpdated = () => setRefreshKey((prev) => prev + 1);
     const handleReplayLoader = () => setIsInitialLoading(true);
+    const handleGmpQuotaExceeded = () => setGmpQuotaExceeded(true);
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     window.addEventListener('open-pwa-install', handleOpenPwaModal);
     window.addEventListener('central_mall_content_updated', handleContentUpdated);
     window.addEventListener('trigger-app-loader', handleReplayLoader);
+    window.addEventListener('gmp-quota-exceeded', handleGmpQuotaExceeded);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       window.removeEventListener('open-pwa-install', handleOpenPwaModal);
       window.removeEventListener('central_mall_content_updated', handleContentUpdated);
       window.removeEventListener('trigger-app-loader', handleReplayLoader);
+      window.removeEventListener('gmp-quota-exceeded', handleGmpQuotaExceeded);
     };
   }, []);
 
@@ -156,8 +158,26 @@ function AppContent() {
         />
       )}
 
+      {/* Google Maps Platform Quota Warning Banner */}
+      {gmpQuotaExceeded && (
+        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
+          <span>
+            Google Maps Platform quota reached. If you are the app owner, visit{' '}
+            <a
+              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline font-semibold text-amber-950 hover:text-amber-800"
+            >
+              maps developer site
+            </a>{' '}
+            for instructions to update your account.
+          </span>
+        </div>
+      )}
+
       {/* Animated Moving Background in School Red & White Theme */}
-      <MovingBackground />
+      {currentPage !== 'gps' && <MovingBackground />}
 
       {/* Main Page Routing */}
       <main className="relative z-10 min-h-screen">
@@ -178,7 +198,7 @@ function AppContent() {
             user={user}
             onSelectOption={handleSelectDashboardOption}
             onLogout={handleLogout}
-            onOpenAIChat={() => setIsAIChatOpen(true)}
+            onOpenAIChat={() => setCurrentPage('ai')}
             refreshTrigger={refreshKey}
           />
         )}
@@ -196,6 +216,7 @@ function AppContent() {
         {currentPage === 'gps' && (
           <GPSView
             key={`gps-${refreshKey}`}
+            user={user}
             initialSearchQuery={activeSearchQuery}
             onBackToDashboard={() => setCurrentPage('dashboard')}
           />
@@ -210,13 +231,6 @@ function AppContent() {
         )}
       </main>
 
-      {/* Global AI Chat Assistant */}
-      <AIChatBotModal
-        isOpen={isAIChatOpen}
-        onClose={() => setIsAIChatOpen(false)}
-        user={user}
-      />
-
       {/* Admin Console Shortcut Toast */}
       {shortcutToast && (
         <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-[#0a0a0f]/95 border-2 border-[#ff073a] text-rose-200 text-xs font-bold shadow-[0_0_30px_rgba(255,7,58,0.5)] flex items-center gap-2">
@@ -225,8 +239,8 @@ function AppContent() {
         </div>
       )}
 
-      {/* Unlocked Admin Console Button (Hidden until Shift + A is pressed) */}
-      {isAdminUnlocked && (
+      {/* Unlocked Admin Console Button (Hidden until Shift + A is pressed; hidden in full-screen GPS view) */}
+      {isAdminUnlocked && currentPage !== 'gps' && (
         <aside
           aria-label="Admin console navigation"
           className="fixed bottom-5 left-5 z-40 flex items-center gap-2"
