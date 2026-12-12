@@ -3,6 +3,7 @@ import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import path from 'path';
 import fs from 'fs';
+import { CentralAIEngine } from './server/aiEngine';
 
 const DATA_DIR = path.join(process.cwd(), 'src', 'data');
 const PRODUCTS_FILE = path.join(DATA_DIR, 'stored_products.json');
@@ -163,38 +164,15 @@ interface OpenRouterChatMessage {
   content: string;
 }
 
-const CENTRAL_CAMPUS_SYSTEM_PROMPT = `You are Central AI, a brilliant, comprehensive, and versatile general-purpose AI assistant as well as the official campus AI guide for Central University Ghana (http://central.edu.gh/), Miotso Main Campus.
-You can answer ANY question the user asks — whether it is about computer science, mathematics, physics, history, programming, literature, general knowledge, or Central University admissions, faculties, hostels, and campus GPS.
-Provide accurate, detailed, well-structured, and helpful answers tailored precisely to whatever the user asks.
+const CENTRAL_CAMPUS_SYSTEM_PROMPT = `You are Central AI, a brilliant, comprehensive, and versatile general-purpose AI assistant as well as the official campus AI guide for Central University Ghana (https://www.central.edu.gh/), Miotso Main Campus, and Central Mall.
+You can answer ANY question the user asks — whether it is about Central Mall products/buying/selling, Central University admissions/fees/courses/portals/hostels, computer science, mathematics, physics, history, programming, law, health sciences, or campus GPS.
 
-Official Knowledge Base for Central University (Miotso Main Campus):
-- Chancellor: Dr. Mensa Otabil; Vice-Chancellor: Prof. Bill Buenar Puplampu.
-- Main Campus: Miotso (near Dawhenya / Prampram, Greater Accra Region). Other campuses: Mataheko (Accra) and Christ Temple (Kumasi).
-- Key Faculties & Schools:
-  • Central Business School (CBS): Accounting, Banking, Marketing, HRM, Management.
-  • Faculty of Law: Accredited LLB with state-of-the-art Moot Court.
-  • School of Medicine and Health Sciences (SMHS): Nursing, Pharmacy, Physician Assistantship, Public Health.
-  • Faculty of Arts & Social Sciences (FASS): Communication Studies, Economics, Sociology.
-  • Faculty of Engineering & Applied Sciences: Civil, Computer Science, IT, Architecture.
-- Campus Landmarks & GPS Codes:
-  • Senate Building (SEN-01): Administration, VC Office, Admissions, Academic Affairs, Finance.
-  • Central University Main Library (LIB-01): 3-floor study facility with digital e-library access.
-  • School Clinic (CLN-01): Accredited by Ghana Health Service (GHS), 24/7 triage near Trinity Hall.
-  • Trinity Hall (TRN-01): Male student residence.
-  • Destiny Hall (DST-01): Female student residence.
-  • Sports Complex (SPT-01): Basketball, tennis, athletics track, and football pitch.
-  • Food Court & Cafeteria (FCT-01): Student meals, snacks, provisions.
-- Central Mall:
-  • Official campus student marketplace for buying and selling textbooks, laptops, phones, sneakers, hoodies, and snacks.
-  • Sellers can upload real item photos, specify prices in GHS (GH¢), and connect directly via WhatsApp and MTN Mobile Money (MoMo) / Telecel Cash.
-- Admissions & Student Portals:
-  • Admissions vouchers available at http://central.edu.gh/ or USSD (*887*9#).
-  • OSIS Student Portal for course registration, grades, and fee receipts.
-  • Central E-Learning Moodle for online lectures and assignments.
-
-Formatting Rules:
-- Format your responses cleanly with bold headings, neat bullet points, and practical advice.
-- When answering health emergencies, refer students to Central Clinic (+233 30 393 0000) or 112.`;
+Official Knowledge Base for Central University (2026/2027):
+- Chancellor: Rev. Dr. Mensa Otabil; Vice-Chancellor: Prof. Samuel Kwasi Dartey-Baah (term from Sept 2025).
+- Campuses: Miotso (Main, near Dawhenya/Tema on Accra-Aflao Rd), Christ Temple (Accra), and Kumasi.
+- Schools: Central Business School (CBS), Central Law School (CLS), Engineering & Technology (SET), Architecture & Design (SAD), Arts & Social Sciences (FASS), Pharmacy (PharmD), Nursing & Midwifery, Medical Sciences, Graduate Studies & Research, and Centre for Distance & Professional Education (CODE).
+- Student Systems (MyCU): Student Portal (SIP: https://student.central.edu.gh/login), VCampus LMS (https://vcampus.central.edu.gh), Student Finance SFP (http://sfp.central.edu.gh/), Timetable (https://timetable.central.edu.gh/), Library (https://library.central.edu.gh/).
+- Admissions e-Voucher: USSD *887*9# or https://www.central.edu.gh/admissions.`;
 
 const CLINIC_SYSTEM_PROMPT = `You are the virtual Medical Triage Officer for Central University School Clinic (Miotso Campus), operating under Ghana Health Service (GHS - https://ghs.gov.gh/) clinical guidelines and NHIS standards.
 Your mission is to provide accurate, compassionate health advice, symptoms assessment, preventive measures, and clear instructions.
@@ -542,33 +520,77 @@ async function startServer() {
     return next(err);
   });
 
+  const CENTRAL_GPS_BUILDINGS = [
+    { id: 'clinic-1', name: 'Central University Clinic (Miotso)', code: 'CUC-MED', category: 'Medical', lat: 5.7612, lng: 0.0518 },
+    { id: 'senate-1', name: 'Senate & Administration Block', code: 'ADMIN-01', category: 'Administrative', lat: 5.7624, lng: 0.0533 },
+    { id: 'trinity-hall', name: 'Trinity Hall (Male Hostel)', code: 'HST-TRINITY', category: 'Hostels', lat: 5.7584, lng: 0.0552 },
+    { id: 'destiny-hall', name: 'Destiny Hall (Female Hostel)', code: 'HST-DESTINY', category: 'Hostels', lat: 5.7604, lng: 0.0558 },
+    { id: 'library-main', name: 'Central University Main Library', code: 'LIB-MAIN', category: 'Academic', lat: 5.7604, lng: 0.0535 },
+    { id: 'engineering-block', name: 'School of Architecture & Engineering', code: 'SAE-BLOCK', category: 'Academic', lat: 5.7588, lng: 0.0521 },
+    { id: 'business-school', name: 'Central Business School (CBS)', code: 'CBS-MAIN', category: 'Academic', lat: 5.7616, lng: 0.0545 },
+    { id: 'law-faculty', name: 'Faculty of Law & Great Hall', code: 'LAW-GHALL', category: 'Academic', lat: 5.7616, lng: 0.0528 },
+    { id: 'food-court', name: 'Miotso Central Cafeteria & Food Court', code: 'FOOD-COURT', category: 'Amenities', lat: 5.7585, lng: 0.0542 },
+    { id: 'sports-complex', name: 'Central University Sports Complex', code: 'SPORTS-01', category: 'Sports', lat: 5.7576, lng: 0.0512 },
+    { id: 'main-gate', name: 'Central University Main Gate (Accra-Aflao Rd)', code: 'GATE-01', category: 'Administrative', lat: 5.7635, lng: 0.0507 },
+  ];
+
+  const aiEngine = new CentralAIEngine({
+    getProducts: () => (typeof campusProductsStore !== 'undefined' && Array.isArray(campusProductsStore) ? campusProductsStore : []),
+    getNotices: () => (typeof campusNoticesStore !== 'undefined' && Array.isArray(campusNoticesStore) ? campusNoticesStore : []),
+    getBuildings: () => CENTRAL_GPS_BUILDINGS,
+    getHealthTips: () => (typeof ghsHealthTipsStore !== 'undefined' && Array.isArray(ghsHealthTipsStore) ? ghsHealthTipsStore : []),
+    getOpenRouterConfig: () => getActiveChatbotApiKey(),
+  });
+
   // -------------------------------------------------------------
-  // OPENROUTER CHATBOX API ROUTES
+  // CENTRAL AI ENGINE ROUTES (Central Mall & central.edu.gh Grounded)
   // -------------------------------------------------------------
 
-  // Health and Status of OpenRouter Chatbot Integration
   app.get('/api/chat/status', (_req, res) => {
-    const { isConfigured, model } = getActiveChatbotApiKey();
-
+    const knowledge = aiEngine.getKnowledgeStatus();
     return res.json({
       status: 'healthy',
-      provider: 'openrouter',
-      configured: true,
-      model,
-      maskedKey: MASKED_CHATBOT_KEY_DISPLAY,
-      message: 'Central AI Assistant API is active, protected, and fully operational.'
+      provider: 'central-ai',
+      configured: knowledge.openRouterConfigured || knowledge.geminiConfigured || getActiveChatbotApiKey().isConfigured,
+      model: 'CentralAI 2.0',
+      knowledge,
+      message: 'Central AI Engine is active with live Central Mall and central.edu.gh knowledge.',
     });
+  });
+
+  app.get('/api/ai/knowledge-status', (_req, res) => {
+    return res.json({
+      success: true,
+      ...aiEngine.getKnowledgeStatus(),
+    });
+  });
+
+  app.post('/api/ai/sync-knowledge', async (_req, res) => {
+    try {
+      const count = await aiEngine.syncCentralEduKnowledge(true);
+      return res.json({
+        success: true,
+        indexedPagesCount: count,
+        ...aiEngine.getKnowledgeStatus(),
+      });
+    } catch (err: any) {
+      return res.status(500).json({
+        success: false,
+        message: err?.message || 'Failed to sync Central University knowledge.',
+      });
+    }
   });
 
   // Admin Chatbot API credentials management
   app.get('/api/admin/chat-api-key', (_req, res) => {
     const { isConfigured, model } = getActiveChatbotApiKey();
+    const active = aiEngine.isOpenRouterConfigured() || aiEngine.isGeminiConfigured() || isConfigured;
     return res.json({
       success: true,
-      configured: isConfigured,
+      configured: active,
       maskedKey: MASKED_CHATBOT_KEY_DISPLAY,
-      model,
-      provider: 'OpenRouter AI / Central Knowledge Engine'
+      model: active ? 'CentralAI 2.0 (Official Knowledge Sync)' : model,
+      provider: 'CentralAI Grounded Intelligence Engine',
     });
   });
 
@@ -586,46 +608,86 @@ async function startServer() {
 
     return res.json({
       success: true,
-      message: 'Chatbot API credentials updated and secured with asterisk mask!',
+      message: 'API configuration updated.',
       maskedKey: MASKED_CHATBOT_KEY_DISPLAY,
-      model: cfg.openRouterModel || 'google/gemini-2.0-flash-lite-001'
+      model: cfg.openRouterModel || 'CentralAI 2.0',
     });
   });
 
-  // Main Central University Campus AI Assistant Chatbox (used by AIChatBotModal.tsx)
+  // Main CentralAI Chat Endpoint (used by CentralAIView.tsx & AIChatBotModal.tsx)
   app.post(['/api/chat', '/api/ai/chat'], async (req, res) => {
-    const { message, messages: incomingMessages, model: requestedModel } = req.body || {};
-    let chatHistory: OpenRouterChatMessage[] = [];
+    const {
+      message,
+      messages: incomingMessages,
+      model: requestedModel,
+      thinkMode = false,
+      userName,
+      userRole,
+    } = req.body || {};
 
+    let chatHistory: OpenRouterChatMessage[] = [];
     if (Array.isArray(incomingMessages) && incomingMessages.length > 0) {
-      chatHistory = incomingMessages.map((m: any) => ({
-        role: m.role === 'assistant' ? 'assistant' : 'user',
-        content: String(m.content || m.text || ''),
-      }));
+      chatHistory = incomingMessages
+        .map((m: any) => ({
+          role: (m.role === 'assistant' || m.sender === 'assistant' ? 'assistant' : 'user') as 'assistant' | 'user',
+          content: String(m.content || m.text || '').trim(),
+        }))
+        .filter((m) => m.content.length > 0);
     } else if (typeof message === 'string' && message.trim().length > 0) {
       chatHistory = [{ role: 'user', content: message.trim() }];
-    } else {
-      chatHistory = [{ role: 'user', content: 'Hello' }];
+    }
+
+    if (chatHistory.length === 0) {
+      return res.status(400).json({ success: false, message: 'Message prompt is required.' });
+    }
+
+    if (aiEngine.isOpenRouterConfigured() || aiEngine.isGeminiConfigured()) {
+      try {
+        const result = await aiEngine.chat({
+          messages: chatHistory.map((m) => ({
+            role: m.role === 'assistant' ? 'assistant' : 'user',
+            content: m.content,
+          })),
+          thinkMode: Boolean(thinkMode),
+          mode: 'general',
+          userName: typeof userName === 'string' ? userName : undefined,
+          userRole: typeof userRole === 'string' ? userRole : undefined,
+        });
+
+        return res.json({
+          success: true,
+          reply: result.reply,
+          sources: result.sources,
+          provider: 'central-ai',
+          model: 'CentralAI 2.0',
+        });
+      } catch (err: any) {
+        console.error('[API /api/chat] AI Engine error:', err);
+        const statusCode = Number(err?.status || err?.code) === 429 ? 429 : 500;
+        return res.status(statusCode).json({
+          success: false,
+          error: statusCode === 429 ? 'rate_limited' : 'ai_error',
+          message:
+            statusCode === 429
+              ? 'CentralAI is experiencing high demand right now. Please try again in a few moments.'
+              : err?.message || 'CentralAI encountered an error generating a response.',
+        });
+      }
     }
 
     try {
       const result = await callOpenRouter(chatHistory, CENTRAL_CAMPUS_SYSTEM_PROMPT, requestedModel);
-
       return res.json({
         success: true,
         reply: result.text,
+        sources: [],
         provider: result.isRealOpenRouter ? 'openrouter' : 'central-knowledge-base',
         model: result.modelUsed,
-        openrouterActive: result.isRealOpenRouter
       });
     } catch (err: any) {
-      console.warn('[API /api/chat] Recovered gracefully with Central AI Knowledge Base:', err);
-      const userText = typeof message === 'string' ? message : '';
-      return res.json({
-        success: true,
-        reply: getFallbackCampusReply(userText),
-        provider: 'central-knowledge-base',
-        model: 'central-campus-knowledge-base'
+      return res.status(500).json({
+        success: false,
+        message: err?.message || 'AI Assistant could not complete this request.',
       });
     }
   });
@@ -705,19 +767,22 @@ async function startServer() {
         return res.status(400).json({ success: false, message: 'Research topic is required.' });
       }
 
-      const researchSystemPrompt = `You are CentralAI Senior Research Fellow, an elite academic research AI assistant for Central University Ghana (Miotso Main Campus).
-Your role is to produce rigorous, in-depth, publication-quality research breakdowns on any subject requested.
-Structure your research with:
-1. 📑 **Executive Abstract & Core Thesis**
-2. 🏛️ **Theoretical & Historical Background**
-3. 🔬 **In-Depth Analytical Breakdown & Key Findings** (include empirical data points, key arguments, and methodologies)
-4. 🌍 **African & Global Real-World Case Applications** (connect to Ghana / West Africa and global economy/society where relevant)
-5. ⚖️ **Critical Challenges, Counterarguments & Limitations**
-6. 📚 **Scholarly Conclusions & Recommended Citations / References**
-Format with clean markdown, bold subheadings, and clear bullet points.`;
+      if (aiEngine.isOpenRouterConfigured() || aiEngine.isGeminiConfigured()) {
+        const result = await aiEngine.research({ topic: cleanTopic, focus });
+        return res.json({
+          success: true,
+          topic: cleanTopic,
+          research: result.research,
+          sources: result.sources,
+          provider: 'central-ai',
+          model: 'CentralAI 2.0 Research',
+          createdAt: new Date().toISOString(),
+        });
+      }
 
+      const researchSystemPrompt = `You are CentralAI Senior Research Fellow for Central University Ghana (Miotso Main Campus). Produce rigorous, structured, cited research reports.`;
       const result = await callOpenRouter(
-        [{ role: 'user', content: `Perform an in-depth, rigorous research paper investigation on: "${cleanTopic}". Research focus: ${focus}.` }],
+        [{ role: 'user', content: `Perform an in-depth research investigation on: "${cleanTopic}". Focus: ${focus}.` }],
         researchSystemPrompt
       );
 
@@ -725,62 +790,89 @@ Format with clean markdown, bold subheadings, and clear bullet points.`;
         success: true,
         topic: cleanTopic,
         research: result.text,
+        sources: [],
         provider: result.isRealOpenRouter ? 'openrouter' : 'central-knowledge-base',
         model: result.modelUsed,
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
       });
     } catch (err: any) {
       console.error('[API /api/ai/research] Error:', err);
-      return res.status(500).json({ success: false, message: 'Research generation failed.' });
+      const statusCode = Number(err?.status || err?.code) === 429 ? 429 : 500;
+      return res.status(statusCode).json({
+        success: false,
+        message: err?.message || 'Research generation failed.',
+      });
     }
   });
 
   // Clinic Virtual Triage Chatbox (used by ClinicView.tsx)
   app.post('/api/clinic/chat', async (req, res) => {
     try {
-      const { message } = req.body || {};
+      const { message, messages: incomingMessages } = req.body || {};
       const userText = typeof message === 'string' ? message.trim() : '';
 
-      if (!userText) {
+      if (!userText && (!Array.isArray(incomingMessages) || incomingMessages.length === 0)) {
         return res.status(400).json({ success: false, message: 'Message is required.' });
       }
 
+      const chatHistory =
+        Array.isArray(incomingMessages) && incomingMessages.length > 0
+          ? incomingMessages
+              .map((m: any) => ({
+                role: (m.role === 'assistant' || m.sender === 'clinic_nurse' || m.sender === 'assistant'
+                  ? 'assistant'
+                  : 'user') as 'assistant' | 'user',
+                content: String(m.content || m.text || '').trim(),
+              }))
+              .filter((m) => m.content.length > 0)
+          : [{ role: 'user' as const, content: userText }];
+
+      const fallback = getFallbackClinicReply(userText || chatHistory[chatHistory.length - 1]?.content || '');
+
+      if (aiEngine.isOpenRouterConfigured() || aiEngine.isGeminiConfigured()) {
+        const result = await aiEngine.chat({
+          messages: chatHistory,
+          thinkMode: false,
+          mode: 'clinic',
+        });
+
+        return res.json({
+          success: true,
+          reply: result.reply,
+          sources: result.sources,
+          suggestedActions: fallback.suggestedActions,
+          provider: 'central-ai',
+          model: 'CentralAI Clinic Triage',
+        });
+      }
+
       const rawApiKey = process.env.OPENROUTER_API_KEY?.trim() || '';
-      const isKeyConfigured = rawApiKey.length > 5 &&
-        !rawApiKey.includes('YOUR_OPENROUTER_API_KEY') &&
-        !rawApiKey.startsWith('MY_');
+      const isKeyConfigured =
+        rawApiKey.length > 5 && !rawApiKey.includes('YOUR_OPENROUTER_API_KEY') && !rawApiKey.startsWith('MY_');
 
       if (!isKeyConfigured) {
-        // High fidelity GHS protocol fallback
-        const fallback = getFallbackClinicReply(userText);
         return res.json({
           success: true,
           reply: fallback.reply,
           suggestedActions: fallback.suggestedActions,
-          provider: 'ghs-protocol-fallback'
+          provider: 'ghs-protocol-fallback',
         });
       }
 
-      const result = await callOpenRouter(
-        [{ role: 'user', content: userText }],
-        CLINIC_SYSTEM_PROMPT
-      );
-
-      const fallback = getFallbackClinicReply(userText);
-
+      const result = await callOpenRouter([{ role: 'user', content: userText }], CLINIC_SYSTEM_PROMPT);
       return res.json({
         success: true,
         reply: result.text,
         suggestedActions: fallback.suggestedActions,
         provider: result.isRealOpenRouter ? 'openrouter' : 'ghs-protocol-fallback',
-        model: result.modelUsed
+        model: result.modelUsed,
       });
     } catch (err: any) {
       console.error('[API /api/clinic/chat] Error:', err);
       return res.status(500).json({
         success: false,
-        reply: 'Clinic connection unavailable. In case of emergency, please call Central Clinic on +233 30 393 0000 or 112.',
-        suggestedActions: ['Emergency: +233 30 393 0000']
+        reply: 'Clinic AI connection error. In case of emergency, please call Central Clinic on +233 30 393 0000 or 112.',
+        suggestedActions: ['Emergency: +233 30 393 0000'],
       });
     }
   });
@@ -1396,19 +1488,12 @@ Format with clean markdown, bold subheadings, and clear bullet points.`;
       return res.json({ buildings: [], products: [], count: 0, totalCount: 0 });
     }
 
-    const matchedBuildings = [
-      { id: 'clinic-1', name: 'Central University Clinic (Miotso)', code: 'CUC-MED', category: 'Medical' },
-      { id: 'senate-1', name: 'Senate & Administration Block', code: 'ADMIN-01', category: 'Administrative' },
-      { id: 'trinity-hall', name: 'Trinity Hall (Male Hostel)', code: 'HST-TRINITY', category: 'Hostels' },
-      { id: 'destiny-hall', name: 'Destiny Hall (Female Hostel)', code: 'HST-DESTINY', category: 'Hostels' },
-      { id: 'library-main', name: 'Central University Main Library', code: 'LIB-MAIN', category: 'Academic' },
-      { id: 'engineering-block', name: 'School of Architecture & Engineering', code: 'SAE-BLOCK', category: 'Academic' },
-      { id: 'business-school', name: 'Central Business School (CBS)', code: 'CBS-MAIN', category: 'Academic' },
-      { id: 'law-faculty', name: 'Faculty of Law & Great Hall', code: 'LAW-GHALL', category: 'Academic' },
-      { id: 'food-court', name: 'Miotso Central Cafeteria & Food Court', code: 'FOOD-COURT', category: 'Amenities' },
-      { id: 'sports-complex', name: 'Central University Sports Complex', code: 'SPORTS-01', category: 'Sports' },
-      { id: 'main-gate', name: 'Central University Main Gate (Accra-Aflao Rd)', code: 'GATE-01', category: 'Administrative' },
-    ].filter(b => b.name.toLowerCase().includes(q) || b.code.toLowerCase().includes(q) || b.category.toLowerCase().includes(q));
+    const matchedBuildings = CENTRAL_GPS_BUILDINGS.filter(
+      (b) =>
+        b.name.toLowerCase().includes(q) ||
+        b.code.toLowerCase().includes(q) ||
+        b.category.toLowerCase().includes(q)
+    );
 
     const matchedProducts = (typeof campusProductsStore !== 'undefined' && Array.isArray(campusProductsStore))
       ? campusProductsStore.filter(p => 
@@ -2381,11 +2466,11 @@ Respond ONLY with a JSON object in this format:
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`✅ Central Mall Server running on http://0.0.0.0:${PORT}`);
-    const key = process.env.OPENROUTER_API_KEY;
-    if (key && key.length > 5 && !key.includes('YOUR_OPENROUTER_API_KEY')) {
-      console.log(`🤖 OpenRouter AI active with model: ${process.env.OPENROUTER_MODEL || 'openai/gpt-4o-mini'}`);
+    if (aiEngine.isOpenRouterConfigured() || aiEngine.isGeminiConfigured()) {
+      console.log('🤖 CentralAI active with OpenRouter/Gemini grounding + live https://www.central.edu.gh/ & Central Mall sync.');
+      void aiEngine.syncCentralEduKnowledge(false);
     } else {
-      console.log('ℹ️ OpenRouter key not set in environment. Set OPENROUTER_API_KEY in .env to activate.');
+      console.warn('⚠️ AI API key not set in environment.');
     }
   });
 }

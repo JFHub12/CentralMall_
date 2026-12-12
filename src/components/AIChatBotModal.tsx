@@ -14,11 +14,11 @@ export const AIChatBotModal: React.FC<AIChatBotModalProps> = ({ isOpen, onClose,
   const { theme } = useTheme();
   const isDark = theme === 'dark';
 
-  const [messages, setMessages] = useState<ChatMessage[]>([
+  const [messages, setMessages] = useState<Array<ChatMessage & { sources?: Array<{ title: string; url: string }> }>>([
     {
       id: 'ai-1',
       sender: 'assistant',
-      text: `Hello ${user?.name || 'Student'}! I am Central AI, powered by official knowledge from Central University Ghana (http://central.edu.gh/). Ask me any question about admissions, faculties, fees, hostels, marketplace photos, or campus GPS navigation!`,
+      text: `Hello ${user?.name || 'Student'}! I am Central AI, synced with Central Mall and Central University Ghana (https://www.central.edu.gh/). Ask me anything about items on Central Mall, 2026/2027 admissions, fees, scholarships, programmes, hostels, portals, or campus GPS!`,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     },
   ]);
@@ -111,53 +111,60 @@ What specific details would you like to explore next?`;
     setLoading(true);
 
     try {
+      const historyPayload = messages.slice(-8).map((m) => ({
+        role: m.sender === 'user' ? 'user' : 'assistant',
+        content: m.text,
+      }));
+      historyPayload.push({ role: 'user', content: text.trim() });
+
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text.trim() }),
+        body: JSON.stringify({
+          message: text.trim(),
+          messages: historyPayload,
+          userName: user?.name,
+          userRole: user?.role,
+        }),
       });
 
-      let replyText = '';
-      if (res.ok) {
-        const ct = res.headers.get('content-type') || '';
-        if (ct.includes('application/json')) {
-          const data = await res.json().catch(() => ({}));
-          replyText = data.reply || '';
-        }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.success === false) {
+        throw new Error(data?.message || `Unable to reach CentralAI (${res.status}).`);
       }
 
-      if (!replyText) {
-        replyText = getClientFallbackReply(text.trim());
-      }
+      const replyText = data?.reply || getClientFallbackReply(text.trim());
+      const sources = Array.isArray(data?.sources) ? data.sources : [];
 
-      const assistantMsg: ChatMessage = {
+      const assistantMsg: ChatMessage & { sources?: Array<{ title: string; url: string }> } = {
         id: `m-${Date.now() + 1}`,
         sender: 'assistant',
         text: replyText,
+        sources,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
 
       setMessages((prev) => [...prev, assistantMsg]);
-    } catch (err) {
-      console.warn('AI Assistant notice, using client intelligence fallback:', err);
-      const fallbackMsg: ChatMessage = {
+    } catch (err: any) {
+      console.error('AI Assistant error:', err);
+      const errMsg: ChatMessage = {
         id: `m-${Date.now() + 1}`,
         sender: 'assistant',
-        text: getClientFallbackReply(text.trim()),
+        text: err?.message || 'Temporary connection issue. Please try sending your message again.',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
-      setMessages((prev) => [...prev, fallbackMsg]);
+      setMessages((prev) => [...prev, errMsg]);
     } finally {
       setLoading(false);
     }
   };
 
   const samplePrompts = [
-    'How do admissions work at Central University (http://central.edu.gh/)?',
-    'What faculties and courses are offered at Miotso campus?',
-    'How can I insert my own pictures when selling items on Central Mall?',
-    'Tell me about Trinity & Destiny student hostels.',
-    'Where is the Law Moot Court and Senate Building located?'
+    'What items are currently for sale on Central Mall?',
+    'How do 2026/2027 admissions & *887*9# e-vouchers work on central.edu.gh?',
+    'What schools & courses are offered at Central University?',
+    'How do I list an item to sell with photos and MoMo?',
+    'Tell me about SIP, VCampus, CUcare scholarships & hostels.',
   ];
 
   if (!isOpen) return null;
@@ -193,10 +200,10 @@ What specific details would you like to explore next?`;
                   isDark ? 'text-slate-400' : 'text-slate-500'
                 }`}>
                   <Globe className="w-3 h-3 text-[#CE1126]" />
-                  <a href="http://central.edu.gh/" target="_blank" rel="noreferrer" className="text-[#CE1126] hover:underline font-bold">
+                  <a href="https://www.central.edu.gh/" target="_blank" rel="noreferrer" className="text-[#CE1126] hover:underline font-bold">
                     central.edu.gh
                   </a>
-                  <span>• OpenRouter AI Powered</span>
+                  <span>• Central Mall & Campus AI</span>
                 </div>
               </div>
             </div>
@@ -237,6 +244,26 @@ What specific details would you like to explore next?`;
                   }`}
                 >
                   {msg.text}
+                  {msg.sources && msg.sources.length > 0 && (
+                    <div className="mt-2 pt-2 border-t border-slate-500/20 flex flex-wrap gap-1">
+                      {msg.sources.map((src, sIdx) => (
+                        <a
+                          key={sIdx}
+                          href={src.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border ${
+                            isDark
+                              ? 'bg-slate-900 border-slate-600 text-slate-300 hover:text-white'
+                              : 'bg-white border-slate-300 text-slate-600 hover:text-[#CE1126]'
+                          }`}
+                        >
+                          <Globe className="w-2.5 h-2.5 text-[#CE1126]" />
+                          <span className="truncate max-w-[150px]">{src.title}</span>
+                        </a>
+                      ))}
+                    </div>
+                  )}
                   <span
                     className={`block text-[9px] mt-1 ${
                       msg.sender === 'user' ? 'text-white/70 text-right' : isDark ? 'text-slate-400 text-left' : 'text-slate-400 text-left'

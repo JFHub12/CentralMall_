@@ -95,20 +95,26 @@ export const ClinicView: React.FC<ClinicViewProps> = ({ user, onBackToDashboard 
     setSending(true);
 
     try {
+      const historyPayload = messages.slice(-8).map((m) => ({
+        role: m.sender === 'user' ? 'user' : 'assistant',
+        content: m.text,
+      }));
+      historyPayload.push({ role: 'user', content: text.trim() });
+
       const res = await fetch('/api/clinic/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text.trim() }),
+        body: JSON.stringify({ message: text.trim(), messages: historyPayload }),
       });
 
-      if (!res.ok) {
-        throw new Error(`HTTP error ${res.status}`);
-      }
       const ct = res.headers.get('content-type') || '';
       if (!ct.includes('application/json')) {
         throw new Error('Expected JSON response from clinic chat API');
       }
       const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.reply || `HTTP error ${res.status}`);
+      }
       const replyMsg: ChatMessage = {
         id: `m-${Date.now() + 1}`,
         sender: 'clinic_nurse',
@@ -118,8 +124,17 @@ export const ClinicView: React.FC<ClinicViewProps> = ({ user, onBackToDashboard 
       };
 
       setMessages((prev) => [...prev, replyMsg]);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error in Clinic Chat', err);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `m-${Date.now() + 1}`,
+          sender: 'clinic_nurse',
+          text: err?.message || 'Unable to reach Clinic triage right now. For emergencies call +233 30 393 0000 or 112.',
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        },
+      ]);
     } finally {
       setSending(false);
     }

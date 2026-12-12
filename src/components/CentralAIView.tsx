@@ -42,6 +42,11 @@ interface CentralAIViewProps {
 
 type WorkspaceView = 'chat' | 'image' | 'research' | 'code' | 'library' | 'explore';
 
+interface AISourceCitation {
+  title: string;
+  url: string;
+}
+
 interface AIMessage {
   id: string;
   sender: 'user' | 'assistant';
@@ -52,6 +57,7 @@ interface AIMessage {
   imagePrompt?: string;
   imageStyle?: string;
   quickActions?: string[];
+  sources?: AISourceCitation[];
   isResearchPaper?: boolean;
 }
 
@@ -419,8 +425,12 @@ export const CentralAIView: React.FC<CentralAIViewProps> = ({ user, onBackToDash
         body: JSON.stringify({ topic: targetTopic, focus: researchFocus }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.success === false) {
+        throw new Error(data?.message || `Research request failed (${res.status}).`);
+      }
       const replyText = data?.research || 'Research analysis complete.';
+      const sources: AISourceCitation[] = Array.isArray(data?.sources) ? data.sources : [];
 
       const researchMsg: AIMessage = {
         id: `ai-research-${Date.now()}`,
@@ -429,6 +439,7 @@ export const CentralAIView: React.FC<CentralAIViewProps> = ({ user, onBackToDash
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         mode: 'research',
         isResearchPaper: true,
+        sources,
         quickActions: [
           'Generate an illustration for this topic',
           'Summarize in 3 key takeaways',
@@ -437,14 +448,14 @@ export const CentralAIView: React.FC<CentralAIViewProps> = ({ user, onBackToDash
       };
 
       setMessages((prev) => [...prev, researchMsg]);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Research error:', err);
       setMessages((prev) => [
         ...prev,
         {
           id: `ai-err-${Date.now()}`,
           sender: 'assistant',
-          text: 'Could not complete deep research query right now. Please try again.',
+          text: err?.message || 'Could not complete deep research query right now. Please try again.',
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         },
       ]);
@@ -510,8 +521,12 @@ export const CentralAIView: React.FC<CentralAIViewProps> = ({ user, onBackToDash
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ topic: raw, focus: 'academic' }),
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data?.success === false) {
+          throw new Error(data?.message || `Unable to complete deep reasoning (${res.status}).`);
+        }
         const replyText = data?.research || 'Analysis complete.';
+        const sources: AISourceCitation[] = Array.isArray(data?.sources) ? data.sources : [];
         setMessages((prev) => [
           ...prev,
           {
@@ -521,11 +536,12 @@ export const CentralAIView: React.FC<CentralAIViewProps> = ({ user, onBackToDash
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             mode: 'research',
             isResearchPaper: true,
+            sources,
             quickActions: ['Summarize key takeaways', 'Generate an illustration for this'],
           },
         ]);
       } else {
-        const historyPayload = messages.slice(-8).map((m) => ({
+        const historyPayload = messages.slice(-10).map((m) => ({
           role: m.sender === 'user' ? 'user' : 'assistant',
           content: m.text,
         }));
@@ -537,11 +553,18 @@ export const CentralAIView: React.FC<CentralAIViewProps> = ({ user, onBackToDash
           body: JSON.stringify({
             message: raw,
             messages: historyPayload,
+            thinkMode: thinkEnabled,
+            userName: user?.name,
+            userRole: user?.role,
           }),
         });
 
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data?.success === false) {
+          throw new Error(data?.message || `CentralAI request failed (${res.status}).`);
+        }
         const replyText = data?.reply || 'CentralAI is online. How else can I assist you?';
+        const sources: AISourceCitation[] = Array.isArray(data?.sources) ? data.sources : [];
 
         setMessages((prev) => [
           ...prev,
@@ -551,18 +574,19 @@ export const CentralAIView: React.FC<CentralAIViewProps> = ({ user, onBackToDash
             text: replyText,
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             mode: 'chat',
+            sources,
             quickActions: ['Explain more simply', 'Generate an image based on this', 'Run deep research on this'],
           },
         ]);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Chat error:', err);
       setMessages((prev) => [
         ...prev,
         {
           id: `ai-err-${Date.now()}`,
           sender: 'assistant',
-          text: 'Temporary network issue. Please ask your question again.',
+          text: err?.message || 'Temporary connection issue. Please try sending your question again.',
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         },
       ]);
@@ -1191,13 +1215,24 @@ export const CentralAIView: React.FC<CentralAIViewProps> = ({ user, onBackToDash
 
                 <button
                   type="button"
-                  onClick={() => handleSendMessage('Tell me about Central University Miotso admissions, faculties, and campus navigation')}
+                  onClick={() => handleSendMessage('Tell me about Central University 2026/2027 admissions, fees, courses, and portals on central.edu.gh')}
                   className={`flex items-center gap-3 text-sm transition-colors cursor-pointer py-1 ${
                     isDark ? 'text-zinc-300 hover:text-white' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   <Globe className="w-4 h-4 text-zinc-400" />
-                  <span>Explore Central University & STEM</span>
+                  <span>Explore Central University (central.edu.gh) & STEM</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSendMessage('What products and items are currently listed for sale on Central Mall?')}
+                  className={`flex items-center gap-3 text-sm transition-colors cursor-pointer py-1 ${
+                    isDark ? 'text-zinc-300 hover:text-white' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Sparkles className="w-4 h-4 text-[#ff073a]" />
+                  <span>Browse live items & prices on Central Mall</span>
                 </button>
               </div>
             </div>
@@ -1266,6 +1301,30 @@ export const CentralAIView: React.FC<CentralAIViewProps> = ({ user, onBackToDash
                                     </a>
                                   </div>
                                 </div>
+                              </div>
+                            )}
+
+                            {msg.sources && msg.sources.length > 0 && (
+                              <div className="mt-3 pt-2.5 border-t border-white/10 flex flex-wrap items-center gap-1.5">
+                                <span className="text-[10px] uppercase tracking-wider font-semibold text-zinc-500 mr-1">
+                                  Sources:
+                                </span>
+                                {msg.sources.map((src, idx) => (
+                                  <a
+                                    key={idx}
+                                    href={src.url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className={`inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full border transition-colors ${
+                                      isDark
+                                        ? 'bg-white/5 hover:bg-white/10 border-white/10 text-zinc-300'
+                                        : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700'
+                                    }`}
+                                  >
+                                    <Globe className="w-3 h-3 text-[#ff073a]" />
+                                    <span className="truncate max-w-[200px]">{src.title}</span>
+                                  </a>
+                                ))}
                               </div>
                             )}
 
@@ -1682,9 +1741,14 @@ export const CentralAIView: React.FC<CentralAIViewProps> = ({ user, onBackToDash
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {[
                   {
-                    title: 'Admissions & Fees Guide',
-                    desc: 'Ask about e-vouchers, cut-offs, and Central University faculties.',
-                    prompt: 'How do admissions, e-vouchers, and faculties work at Central University Ghana?',
+                    title: 'Central University 2026/2027 Guide',
+                    desc: 'Admissions, *887*9# e-vouchers, fee schedules, CUcare aid, and MyCU portals.',
+                    prompt: 'Give me a complete overview of Central University 2026/2027 admissions, fees, scholarships, schools, and student portals from central.edu.gh',
+                  },
+                  {
+                    title: 'Central Mall Marketplace & Selling',
+                    desc: 'Live items in stock, GH¢ prices, sellers, MoMo checkout, and GPS pickup.',
+                    prompt: 'What items are currently available on Central Mall right now, and how do I list an item to sell?',
                   },
                   {
                     title: 'Campus Image Generator',
