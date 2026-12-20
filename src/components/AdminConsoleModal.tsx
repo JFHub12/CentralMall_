@@ -665,27 +665,24 @@ export const AdminConsoleModal: React.FC<AdminConsoleModalProps> = ({
 
   // Dynamic SVG Generator using current theme and glow colors
   const generateSvgCode = (themeCol = selectedThemeColor, glowCol = selectedGlowColor) => {
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
-  <!-- Rounded App Card Background with Gradient -->
-  <rect x="5" y="5" width="90" height="90" rx="24" fill="url(#bg-gradient)" stroke="${themeCol}" stroke-width="3" stroke-opacity="0.8"/>
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
   <defs>
-    <linearGradient id="bg-gradient" x1="5" y1="5" x2="95" y2="95" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#140206"/>
-      <stop offset="1" stop-color="#26050c"/>
-    </linearGradient>
-    <linearGradient id="neon-gradient" x1="20" y1="20" x2="80" y2="80" gradientUnits="userSpaceOnUse">
-      <stop stop-color="${glowCol}"/>
-      <stop offset="1" stop-color="${themeCol}"/>
-    </linearGradient>
+    <radialGradient id="cm-bg" cx="50%" cy="44%" r="60%">
+      <stop offset="0%" stop-color="#5a0616"/>
+      <stop offset="55%" stop-color="#36050e"/>
+      <stop offset="100%" stop-color="#24050b"/>
+    </radialGradient>
   </defs>
-  <!-- Stylized Mall Building & Shopping Bag Symbol -->
-  <path d="M30 40H70V78C70 80.2091 68.2091 82 66 82H34C31.7909 82 30 80.2091 30 78V40Z" fill="url(#neon-gradient)" fill-opacity="0.25" stroke="${themeCol}" stroke-width="3"/>
-  <path d="M40 40V30C40 24.4772 44.4772 20 50 20C55.5228 20 60 24.4772 60 30V40" stroke="${themeCol}" stroke-width="3" stroke-linecap="round"/>
-  <!-- Mall Entrance / Glass Facade Accent -->
-  <path d="M42 82V62C42 60.8954 42.8954 60 44 60H56C57.1046 60 58 60.8954 58 62V82" stroke="#ffffff" stroke-width="2.5" stroke-opacity="0.9"/>
-  <!-- Premium Star / Sparkle Accent -->
-  <path d="M75 25L77.5 32L84.5 34.5L77.5 37L75 44L72.5 37L65.5 34.5L72.5 32L75 25Z" fill="${glowCol}"/>
-  <path d="M25 65L26.25 68.5L29.75 69.75L26.25 71L25 74.5L23.75 71L20.25 69.75L23.75 68.5L25 65Z" fill="${themeCol}"/>
+  <rect width="512" height="512" rx="96" fill="url(#cm-bg)"/>
+  <circle cx="256" cy="212" r="102" stroke="${glowCol}" stroke-width="3.5"/>
+  <circle cx="256" cy="212" r="68" fill="${themeCol}"/>
+  <g stroke="#ffffff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M229 190 L238 179 H274 L283 190" fill="none"/>
+    <rect x="225" y="190" width="62" height="55" rx="7" fill="none"/>
+    <path d="M243 203 C243 219 269 219 269 203" fill="none"/>
+  </g>
+  <text x="256" y="346" text-anchor="middle" fill="#ffffff" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="800">Central Mall</text>
+  <text x="256" y="378" text-anchor="middle" fill="#e2a8b1" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="600" letter-spacing="2.8">CAMPUS MARKETPLACE</text>
 </svg>`;
   };
 
@@ -753,15 +750,12 @@ export const AdminConsoleModal: React.FC<AdminConsoleModalProps> = ({
         {/* Modal Header */}
         <div className="flex items-center justify-between px-5 sm:px-8 py-4 border-b border-gray-800/80 bg-[#12121c]/90">
           <div className="flex items-center gap-3">
-            {/* Animated Mall SVG Icon Badge */}
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#ff073a] to-[#7a031a] flex items-center justify-center shadow-[0_0_15px_rgba(255,7,58,0.6)] border border-[#ff3366]/40 p-2">
-              <svg className="w-7 h-7 text-white" viewBox="0 0 100 100" fill="none">
-                <rect x="5" y="5" width="90" height="90" rx="24" fill="#140206" stroke="#ff073a" strokeWidth="4"/>
-                <path d="M30 40H70V78C70 80.2 68.2 82 66 82H34C31.8 82 30 80.2 30 78V40Z" fill="#ff3366" fillOpacity="0.4" stroke="#ff073a" strokeWidth="4"/>
-                <path d="M40 40V30C40 24.5 44.5 20 50 20C55.5 20 60 24.5 60 30V40" stroke="#ff073a" strokeWidth="4" strokeLinecap="round"/>
-                <path d="M44 82V62H56V82" stroke="#ffffff" strokeWidth="3"/>
-              </svg>
-            </div>
+            {/* Official Central Mall App Icon Badge */}
+            <img
+              src="/pwa-192x192.png?v=2.1"
+              alt="Central Mall App Icon"
+              className="w-11 h-11 rounded-2xl shadow-[0_0_15px_rgba(230,28,52,0.55)] border border-[#ff3366]/40 object-cover shrink-0"
+            />
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="font-extrabold text-base sm:text-lg tracking-wide text-white uppercase flex items-center gap-2">
@@ -1347,8 +1341,8 @@ export const AdminConsoleModal: React.FC<AdminConsoleModalProps> = ({
                         <p className="text-xs text-gray-400">Designed for browser tabs, bookmarks & luxury UI</p>
                       </div>
 
-                      {/* Animated Mall SVG Container */}
-                      <div className="relative p-6 bg-gray-950/80 rounded-2xl border border-gray-800 flex items-center justify-center mb-6 transition-all shadow-inner w-full">
+                      {/* Official Central Mall App Icon Container */}
+                      <div className="relative p-6 bg-gray-950/80 rounded-2xl border border-gray-800 flex flex-col items-center justify-center gap-4 mb-6 transition-all shadow-inner w-full">
                         <div
                           className="animate-float"
                           style={{
@@ -1356,73 +1350,15 @@ export const AdminConsoleModal: React.FC<AdminConsoleModalProps> = ({
                             filter: `drop-shadow(0 0 ${glowIntensity * 3.5}px ${selectedThemeColor}) drop-shadow(0 0 ${glowIntensity * 7}px ${selectedGlowColor})`
                           }}
                         >
-                          <svg
-                            id="mall-favicon-svg"
-                            className="w-28 h-28 md:w-36 md:h-36 transition-all duration-300"
-                            viewBox="0 0 100 100"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                          >
-                            {/* Rounded App Card Background with Gradient */}
-                            <rect
-                              x="5"
-                              y="5"
-                              width="90"
-                              height="90"
-                              rx="24"
-                              fill="url(#bg-gradient-dyn)"
-                              stroke={selectedThemeColor}
-                              strokeWidth="3"
-                              strokeOpacity="0.8"
-                            />
-
-                            <defs>
-                              <linearGradient id="bg-gradient-dyn" x1="5" y1="5" x2="95" y2="95" gradientUnits="userSpaceOnUse">
-                                <stop stopColor="#140206" />
-                                <stop offset="1" stopColor="#26050c" />
-                              </linearGradient>
-                              <linearGradient id="neon-gradient-dyn" x1="20" y1="20" x2="80" y2="80" gradientUnits="userSpaceOnUse">
-                                <stop stopColor={selectedGlowColor} />
-                                <stop offset="1" stopColor={selectedThemeColor} />
-                              </linearGradient>
-                            </defs>
-
-                            {/* Stylized Mall Building & Shopping Bag Symbol */}
-                            <path
-                              d="M30 40H70V78C70 80.2091 68.2091 82 66 82H34C31.7909 82 30 80.2091 30 78V40Z"
-                              fill="url(#neon-gradient-dyn)"
-                              fillOpacity="0.25"
-                              stroke={selectedThemeColor}
-                              strokeWidth="3"
-                            />
-                            <path
-                              d="M40 40V30C40 24.4772 44.4772 20 50 20C55.5228 20 60 24.4772 60 30V40"
-                              stroke={selectedThemeColor}
-                              strokeWidth="3"
-                              strokeLinecap="round"
-                            />
-
-                            {/* Mall Entrance / Glass Facade Accent */}
-                            <path
-                              d="M42 82V62C42 60.8954 42.8954 60 44 60H56C57.1046 60 58 60.8954 58 62V82"
-                              stroke="#ffffff"
-                              strokeWidth="2.5"
-                              strokeOpacity="0.9"
-                            />
-
-                            {/* Premium Star / Sparkle Accent */}
-                            <path
-                              d="M75 25L77.5 32L84.5 34.5L77.5 37L75 44L72.5 37L65.5 34.5L72.5 32L75 25Z"
-                              fill={selectedGlowColor}
-                              className="animate-pulse"
-                            />
-                            <path
-                              d="M25 65L26.25 68.5L29.75 69.75L26.25 71L25 74.5L23.75 71L20.25 69.75L23.75 68.5L25 65Z"
-                              fill={selectedThemeColor}
-                              className="animate-pulse"
-                            />
-                          </svg>
+                          <img
+                            src="/pwa-512x512.png?v=2.1"
+                            alt="Official Central Mall PWA Icon"
+                            className="w-32 h-32 md:w-36 md:h-36 rounded-3xl border border-[#e61c34]/50 object-cover shadow-2xl"
+                          />
                         </div>
+                        <span className="text-[11px] font-mono text-rose-300/80">
+                          v2.1 Burgundy Emblem • PNG 192 / 512 / Maskable / Apple 180
+                        </span>
                       </div>
 
                       {/* Dynamic Live Tab Simulation */}
@@ -1433,17 +1369,12 @@ export const AdminConsoleModal: React.FC<AdminConsoleModalProps> = ({
                           <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
                         </div>
                         <div className="flex-1 bg-gray-950 rounded-lg px-3 py-1.5 flex items-center space-x-2 border border-gray-800/80 text-xs text-gray-300">
-                          <svg
-                            className="w-4 h-4 flex-shrink-0 transition-colors"
-                            style={{ color: selectedThemeColor }}
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.5"
-                          >
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                          </svg>
-                          <span className="truncate font-medium text-gray-200">Central Mall - Luxury Experience</span>
+                          <img
+                            src="/favicon-32x32.png?v=2.1"
+                            alt=""
+                            className="w-4 h-4 rounded-sm flex-shrink-0 object-cover"
+                          />
+                          <span className="truncate font-medium text-gray-200">Central Mall - Central University Hub</span>
                         </div>
                       </div>
                     </div>

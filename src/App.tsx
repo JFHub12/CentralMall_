@@ -10,6 +10,9 @@ import { GPSView } from './components/GPSView';
 import { CentralAIView } from './components/CentralAIView';
 import { AdminConsoleModal } from './components/AdminConsoleModal';
 import { PWAInstallModal } from './components/PWAInstallModal';
+import { PWAUpdateBanner } from './components/PWAUpdateBanner';
+import { OfflineIndicator } from './components/OfflineIndicator';
+import { usePWAUpdater } from './hooks/usePWAUpdater';
 import { User } from './types';
 import { Shield, Sparkles } from 'lucide-react';
 
@@ -46,9 +49,10 @@ function AppContent() {
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
   const [shortcutToast, setShortcutToast] = useState<string | null>(null);
 
-  // PWA Install Prompt event & modal
+  // PWA Install Prompt event, modal, and version/badge updater
   const [pwaPrompt, setPwaPrompt] = useState<any>(null);
   const [isPwaModalOpen, setIsPwaModalOpen] = useState(false);
+  const pwaUpdater = usePWAUpdater();
 
   // Key refresh trigger for child views after admin modifications
   const [refreshKey, setRefreshKey] = useState<number>(0);
@@ -182,7 +186,10 @@ function AppContent() {
       {/* Main Page Routing */}
       <main className="relative z-10 min-h-screen">
         {currentPage === 'welcome' && (
-          <WelcomePage onEnter={handleEnterFromWelcome} />
+          <WelcomePage
+            onEnter={handleEnterFromWelcome}
+            hasAppUpdate={pwaUpdater.hasAppUpdate}
+          />
         )}
 
         {currentPage === 'auth' && (
@@ -200,6 +207,7 @@ function AppContent() {
             onLogout={handleLogout}
             onOpenAIChat={() => setCurrentPage('ai')}
             refreshTrigger={refreshKey}
+            hasAppUpdate={pwaUpdater.hasAppUpdate}
           />
         )}
 
@@ -282,12 +290,31 @@ function AppContent() {
         pwaInstallPrompt={pwaPrompt}
       />
 
-      {/* PWA (PAW) App Download & Favicon Suite Modal */}
+      {/* PWA (PAW) App Download & Update Modal */}
       <PWAInstallModal
         isOpen={isPwaModalOpen}
         onClose={() => setIsPwaModalOpen(false)}
         pwaInstallPrompt={pwaPrompt}
+        hasAppUpdate={pwaUpdater.hasAppUpdate}
+        updating={pwaUpdater.updating}
+        onApplyUpdate={pwaUpdater.applyAppUpdate}
       />
+
+      {/* Returning-User New Icon & Service Worker Update Notification */}
+      <PWAUpdateBanner
+        hasUpdate={pwaUpdater.hasAppUpdate}
+        showBanner={Boolean(pwaUpdater.updateReason)}
+        updating={pwaUpdater.updating}
+        justUpdated={pwaUpdater.justUpdated}
+        isStandalone={pwaUpdater.isStandalone}
+        onUpdateNow={pwaUpdater.applyAppUpdate}
+        onDismiss={pwaUpdater.dismissUpdateBanner}
+        onOpenInstallModal={() => setIsPwaModalOpen(true)}
+        onClearJustUpdated={pwaUpdater.clearJustUpdated}
+      />
+
+      {/* Offline Status Indicator */}
+      <OfflineIndicator isOnline={pwaUpdater.isOnline} />
     </div>
   );
 }

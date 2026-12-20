@@ -18,6 +18,7 @@ interface DashboardPageProps {
   onLogout: () => void;
   onOpenAIChat: () => void;
   refreshTrigger?: number;
+  hasAppUpdate?: boolean;
 }
 
 export const DashboardPage: React.FC<DashboardPageProps> = ({
@@ -26,6 +27,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   onLogout,
   onOpenAIChat,
   refreshTrigger,
+  hasAppUpdate = false,
 }) => {
   const { theme } = useTheme();
   const [globalSearch, setGlobalSearch] = useState('');
@@ -188,9 +190,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         }`}
       >
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#ff073a] to-[#7a031a] flex items-center justify-center font-black text-white text-xl shadow-[0_0_20px_rgba(255,7,58,0.5)] border border-[#ff3366]/40 shrink-0">
-            C
-          </div>
+          <img
+            src="/pwa-192x192.png?v=2.1"
+            alt="Central Mall Logo"
+            className="w-11 h-11 rounded-2xl shadow-[0_0_20px_rgba(230,28,52,0.45)] border border-[#ff3366]/40 shrink-0 object-cover"
+          />
           <div>
             <h1 className="text-xl font-black neon-crimson-text tracking-tight flex items-center gap-1.5">
               <span>CENTRAL MALL</span>
@@ -258,21 +262,41 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </button>
           </ActionTooltip>
 
-          {/* PWA App Download Button (Pure Icon Symbol + Tooltip) */}
-          <ActionTooltip label="Install Central Mall PWA App">
+          {/* PWA App Download / Update Button (Pure Icon Symbol + Update Badge) */}
+          <ActionTooltip
+            label={
+              hasAppUpdate
+                ? 'App Update Ready (New Icon • v2.1)'
+                : 'Install Central Mall PWA App'
+            }
+          >
             <button
               onClick={() => {
                 window.dispatchEvent(new CustomEvent('open-pwa-install'));
               }}
               id="pwa-app-download-header"
-              aria-label="Download and Install Central Mall PWA App"
-              className={`w-10 h-10 lg:w-11 lg:h-11 min-w-[40px] min-h-[40px] lg:min-w-[44px] lg:min-h-[44px] rounded-full flex items-center justify-center shadow-sm transition-all cursor-pointer border hover:scale-105 active:scale-95 shrink-0 ${
-                isDark
+              aria-label={
+                hasAppUpdate
+                  ? 'Update Available: Install New Central Mall App Icon'
+                  : 'Download and Install Central Mall PWA App'
+              }
+              className={`relative w-10 h-10 lg:w-11 lg:h-11 min-w-[40px] min-h-[40px] lg:min-w-[44px] lg:min-h-[44px] rounded-full flex items-center justify-center shadow-sm transition-all cursor-pointer border hover:scale-105 active:scale-95 shrink-0 ${
+                hasAppUpdate
+                  ? 'bg-[#e61c34]/15 hover:bg-[#e61c34]/25 border-[#e61c34]/70 text-[#ff073a] shadow-[0_0_14px_rgba(230,28,52,0.35)]'
+                  : isDark
                   ? 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
                   : 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-800'
               }`}
             >
               <Smartphone className="w-5 h-5 text-[#ff073a]" />
+              {hasAppUpdate && (
+                <span
+                  aria-label="1 pending app update"
+                  className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#ff073a] text-white text-[10px] font-black flex items-center justify-center border-2 border-white dark:border-slate-900 shadow-sm animate-pulse"
+                >
+                  1
+                </span>
+              )}
             </button>
           </ActionTooltip>
 

@@ -4,35 +4,33 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
     <meta name="description" content="Central University Miotso campus digital hub: Student Marketplace, Campus GPS Navigation, and CentralAI Intelligent Assistant & Image Generator." />
-    <meta name="theme-color" content="#ff073a" />
+    <meta name="theme-color" content="#24050B" />
+    <meta name="msapplication-TileColor" content="#24050B" />
+    <meta name="msapplication-TileImage" content="/pwa-192x192.png?v=2.1" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/favicon.svg" />
-    <link rel="manifest" href="/manifest.json" />
+    <meta name="apple-mobile-web-app-title" content="Central Mall" />
+
+    <!-- OpenGraph / Social Share Branding -->
+    <meta property="og:title" content="Central Mall - Central University Miotso Hub" />
+    <meta property="og:description" content="Central University Miotso campus digital hub: Student Marketplace, Campus GPS Navigation, and CentralAI Intelligent Assistant & Image Generator." />
+    <meta property="og:image" content="/pwa-512x512.png?v=2.1" />
+    <meta property="og:type" content="website" />
+
+    <!-- Cross-Device Favicons & Home Screen Icons (Version-busted for returning devices) -->
+    <link rel="icon" href="/favicon.ico?v=2.1" sizes="any" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=2.1" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2.1" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=2.1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2.1" />
+    <link rel="shortcut icon" href="/favicon.ico?v=2.1" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2.1" />
+
     <title>Central Mall - Central University Miotso Hub</title>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script>
-      // Immediately purge any stale Service Worker caches so the latest preview always renders
-      if ('caches' in window) {
-        caches.keys().then((names) => {
-          for (const name of names) {
-            caches.delete(name);
-          }
-        });
-      }
-      if ('serviceWorker' in navigator) {
-        // Unregister stale service worker to guarantee immediate live updates
-        navigator.serviceWorker.getRegistrations().then((registrations) => {
-          for (const registration of registrations) {
-            registration.unregister();
-          }
-        });
-      }
-    </script>
   </body>
 </html>
-

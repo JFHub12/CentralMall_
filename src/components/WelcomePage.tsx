@@ -5,9 +5,10 @@ import { useTheme, ThemeToggle } from '../context/ThemeContext';
 
 interface WelcomePageProps {
   onEnter: () => void;
+  hasAppUpdate?: boolean;
 }
 
-export const WelcomePage: React.FC<WelcomePageProps> = ({ onEnter }) => {
+export const WelcomePage: React.FC<WelcomePageProps> = ({ onEnter, hasAppUpdate = false }) => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
 
@@ -46,15 +47,20 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({ onEnter }) => {
           <button
             onClick={() => window.dispatchEvent(new CustomEvent('open-pwa-install'))}
             id="welcome-pwa-install-btn"
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+            className={`relative flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
               isDark
                 ? 'bg-[#ff073a]/20 hover:bg-[#ff073a]/30 text-rose-200 border border-[#ff073a]/50 shadow-[0_0_15px_rgba(255,7,58,0.3)]'
                 : 'bg-white/90 hover:bg-red-50 text-[#CE1126] border border-red-200 shadow-md shadow-red-100/50'
             }`}
-            title="Download & Install Central Mall PWA App"
+            title={hasAppUpdate ? 'App Update Ready (New Icon • v2.1)' : 'Download & Install Central Mall PWA App'}
           >
             <Smartphone className="w-3.5 h-3.5 text-[#ff073a]" />
-            <span className="hidden sm:inline">PWA App</span>
+            <span className="hidden sm:inline">{hasAppUpdate ? 'Update App' : 'PWA App'}</span>
+            {hasAppUpdate && (
+              <span className="min-w-[17px] h-[17px] px-1 rounded-full bg-[#ff073a] text-white text-[10px] font-black flex items-center justify-center animate-pulse">
+                1
+              </span>
+            )}
           </button>
           <ThemeToggle showLabel />
         </motion.div>

@@ -1,26 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
-    <!-- Rounded App Card Background with Gradient -->
-    <rect x="5" y="5" width="90" height="90" rx="24" fill="url(#bg-gradient)" stroke="#ff073a" stroke-width="3" stroke-opacity="0.8"/>
-    
-    <defs>
-        <linearGradient id="bg-gradient" x1="5" y1="5" x2="95" y2="95" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#140206"/>
-            <stop offset="1" stop-color="#26050c"/>
-        </linearGradient>
-        <linearGradient id="neon-gradient" x1="20" y1="20" x2="80" y2="80" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#ff3366"/>
-            <stop offset="1" stop-color="#ff073a"/>
-        </linearGradient>
-    </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <radialGradient id="cm-bg" cx="50%" cy="44%" r="60%" fx="50%" fy="44%">
+      <stop offset="0%" stop-color="#5a0616" />
+      <stop offset="55%" stop-color="#36050e" />
+      <stop offset="100%" stop-color="#24050b" />
+    </radialGradient>
+    <linearGradient id="cm-ring" x1="168" y1="120" x2="344" y2="296" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff243c" />
+      <stop offset="100%" stop-color="#dc142c" />
+    </linearGradient>
+    <filter id="cm-shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.45" />
+    </filter>
+  </defs>
 
-    <!-- Stylized Mall Building & Shopping Bag Symbol -->
-    <path d="M30 40H70V78C70 80.2091 68.2091 82 66 82H34C31.7909 82 30 80.2091 30 78V40Z" fill="url(#neon-gradient)" fill-opacity="0.25" stroke="#ff073a" stroke-width="3"/>
-    <path d="M40 40V30C40 24.4772 44.4772 20 50 20C55.5228 20 60 24.4772 60 30V40" stroke="#ff073a" stroke-width="3" stroke-linecap="round"/>
-    
-    <!-- Mall Entrance / Glass Facade Accent -->
-    <path d="M42 82V62C42 60.8954 42.8954 60 44 60H56C57.1046 60 58 60.8954 58 62V82" stroke="#ffffff" stroke-width="2.5" stroke-opacity="0.9"/>
-    
-    <!-- Premium Star / Sparkle Accent -->
-    <path d="M75 25L77.5 32L84.5 34.5L77.5 37L75 44L72.5 37L65.5 34.5L72.5 32L75 25Z" fill="#ff3366"/>
-    <path d="M25 65L26.25 68.5L29.75 69.75L26.25 71L25 74.5L23.75 71L20.25 69.75L23.75 68.5L25 65Z" fill="#ff073a"/>
+  <!-- Deep Burgundy Radial Background -->
+  <rect width="512" height="512" rx="96" fill="url(#cm-bg)" />
+
+  <!-- Outer Glowing Ring -->
+  <circle cx="256" cy="212" r="102" stroke="url(#cm-ring)" stroke-width="3.5" opacity="0.92" />
+
+  <!-- Inner Vibrant Crimson Emblem Circle -->
+  <circle cx="256" cy="212" r="68" fill="#e61c34" filter="url(#cm-shadow)" />
+
+  <!-- Shopping Bag Emblem -->
+  <g stroke="#ffffff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M229 190 L238 179 H274 L283 190" fill="none" />
+    <rect x="225" y="190" width="62" height="55" rx="7" fill="none" />
+    <path d="M243 203 C243 219 269 219 269 203" fill="none" />
+  </g>
+
+  <!-- Brand Wordmark -->
+  <text x="256" y="346" text-anchor="middle" fill="#ffffff" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="38" font-weight="800" letter-spacing="-0.5">
+    Central Mall
+  </text>
+  <text x="256" y="378" text-anchor="middle" fill="#e2a8b1" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" letter-spacing="2.8">
+    CAMPUS MARKETPLACE
+  </text>
 </svg>
